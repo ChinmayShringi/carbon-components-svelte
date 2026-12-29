@@ -150,6 +150,8 @@
   const sharedSize = writable(size);
   /** @type {import("svelte/store").Writable<"horizontal" | "vertical">} */
   const sharedOrientation = writable(orientation);
+  /** @type {import("svelte/store").Writable<boolean>} */
+  const sharedEdgeToEdge = writable(false);
   $: sharedSize.set(size);
   $: sharedOrientation.set(orientation);
 
@@ -171,6 +173,7 @@
 
   $: vertical = orientation === "vertical";
   $: edgeToEdge = flush && !vertical;
+  $: sharedEdgeToEdge.set(edgeToEdge);
   $: hiddenItems = $entries.filter(
     (entry) => entry.kind === "item" && $hidden.has(entry.id),
   );
@@ -377,6 +380,7 @@
   setContext("carbon:ActionBar", {
     size: sharedSize,
     orientation: sharedOrientation,
+    edgeToEdge: sharedEdgeToEdge,
     hidden,
     hiddenGroups,
     tabStopId,
