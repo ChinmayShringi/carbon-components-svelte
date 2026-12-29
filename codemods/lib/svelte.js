@@ -26,6 +26,7 @@
 // matching stays linear.
 const BLOCK =
   /<(script|style)\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/\1\s*>/dgi;
+// eslint-disable-next-line no-restricted-syntax -- the codemod runs in Node
 const COMMENT = /\/\*[\s\S]*?\*\/|(?<![:"'\w])\/\/[^\n]*/g;
 const NON_NEWLINE = /[^\n]/g;
 const NAMED_IMPORT =
