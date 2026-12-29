@@ -6,6 +6,7 @@ import ErrorSummary from "carbon-components-svelte/ErrorSummary/ErrorSummary.sve
 import FileUploader from "carbon-components-svelte/FileUploader/FileUploader.svelte";
 import AppliedFilters from "carbon-components-svelte/FilterPanel/AppliedFilters.svelte";
 import FilterPanel from "carbon-components-svelte/FilterPanel/FilterPanel.svelte";
+import LogViewer from "carbon-components-svelte/LogViewer/LogViewer.svelte";
 import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
 import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte";
 import TileGrid from "carbon-components-svelte/TileGrid/TileGrid.svelte";
@@ -85,6 +86,17 @@ const treeNodes = () => [
 ];
 
 export const cases: CollectionCase[] = [
+  {
+    name: "LogViewer",
+    component: LogViewer,
+    prop: "items",
+    initial: () => [{ text: "Alpha" }, { text: "Bravo" }],
+    replacement: () => [{ text: "Charlie" }, { text: "Bravo" }],
+    check: () => {
+      expect(screen.getByText("Charlie")).toBeInTheDocument();
+      expect(screen.queryByText("Alpha")).not.toBeInTheDocument();
+    },
+  },
   {
     name: "CheckboxGroup",
     component: CheckboxGroupField,
