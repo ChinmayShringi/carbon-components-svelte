@@ -20,3 +20,16 @@ test("the dot stands out from the page in forced colors", async ({
   });
   expect(colors.dot).toBe(colors.text);
 });
+
+test("the icon of a button with a badge is in the middle", async ({ page }) => {
+  await page.goto("/badge-indicator.html");
+  const button = page.getByRole("button", { name: "Notifications" });
+  const off = await button.evaluate((el) => {
+    const middle = (node: Element) => {
+      const { top, height } = node.getBoundingClientRect();
+      return top + height / 2;
+    };
+    return middle(el.querySelector("svg") as SVGElement) - middle(el);
+  });
+  expect(Math.abs(off)).toBeLessThanOrEqual(1);
+});
