@@ -112,6 +112,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "Swatch",
       "AILabel",
       "CodeSnippet",
+      "DiffViewer",
       "RelativeTime",
       "DueLine",
       "ChatLog",
