@@ -14,6 +14,7 @@ export { default as ChartBand } from "./Chart/ChartBand.svelte";
 export { default as ChartBars } from "./Chart/ChartBars.svelte";
 export { default as ChartBins } from "./Chart/ChartBins.svelte";
 export { default as ChartBrush } from "./Chart/ChartBrush.svelte";
+export { default as ChartColors } from "./Chart/ChartColors.svelte";
 export { default as ChartDataTable } from "./Chart/ChartDataTable.svelte";
 export { default as ChartGrid } from "./Chart/ChartGrid.svelte";
 export { default as ChartLegend } from "./Chart/ChartLegend.svelte";
