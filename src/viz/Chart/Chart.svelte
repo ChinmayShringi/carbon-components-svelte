@@ -1891,7 +1891,12 @@
               })
             : "",
           ...$limits.map(({ label, from, to, axis }) => {
-            const write = axis === "y2" ? $scales.y2Value : $scales.yValue;
+            const write =
+              axis === "x"
+                ? $scales.xLabel
+                : axis === "y2"
+                  ? $scales.y2Value
+                  : $scales.yValue;
             return words.limit(
               label,
               write(from),

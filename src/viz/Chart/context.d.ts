@@ -31,12 +31,15 @@ export type ChartHover<T> = {
   points: ChartHoverPoint<T>[];
 } | null;
 
-/** A value the chart is read against, such as a target or an accepted range. */
+/**
+ * A value the chart is read against, such as a target or an accepted range,
+ * or a span of the x axis, such as an outage.
+ */
 export type ChartLimit = {
   label: string;
   from: number;
   to?: number;
-  axis: "y" | "y2";
+  axis: "x" | "y" | "y2";
 };
 
 /** Controls over the plot, which can't be part of its drawing. */

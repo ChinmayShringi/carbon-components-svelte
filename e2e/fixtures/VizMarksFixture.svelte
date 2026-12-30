@@ -3,6 +3,7 @@
   import {
     BarChart,
     ChartBand,
+    ChartMarker,
     ChartThreshold,
     LineChart,
     ScatterChart,
@@ -34,6 +35,14 @@
       high: i < 17 ? null : units + spread,
     };
   });
+  const traffic = Array.from({ length: 49 }, (_, i) => ({
+    time: new Date(2026, 11, 14, 12, i * 5),
+    requests: i > 20 && i < 30 ? 0 : Math.round(4100 + Math.sin(i / 3) * 180),
+  }));
+  const days = Array.from({ length: 14 }, (_, i) => ({
+    day: new Date(2026, 11, 15 + i),
+    orders: i > 8 && i < 12 ? 40 - i : Math.round(210 + Math.sin(i) * 45),
+  }));
   const stock = [
     { store: "Rotterdam", days: 21 },
     { store: "Antwerp", days: 12 },
@@ -104,6 +113,43 @@
     />
     <ChartThreshold y={450} label="Minimum" kind="info" labelPosition="below" />
   </LineChart>
+
+  <div data-testid="outage">
+    <LineChart
+      data={traffic}
+      x="time"
+      y="requests"
+      title="Requests a second"
+      height={240}
+    >
+      <ChartMarker
+        x={traffic[20].time}
+        to={traffic[29].time}
+        label="Outage"
+        kind="error"
+      />
+      <ChartMarker
+        x={traffic[40].time}
+        to={new Date(2026, 11, 14, 18)}
+        label="Freeze"
+      />
+    </LineChart>
+  </div>
+
+  <BarChart data={days} x="day" y="orders" title="Orders a day" height={200}>
+    <ChartMarker
+      x={days[0].day}
+      to={days[1].day}
+      label="Inventory"
+      kind="info"
+    />
+    <ChartMarker
+      x={days[9].day}
+      to={days[11].day}
+      label="Holidays"
+      kind="warning"
+    />
+  </BarChart>
 
   <div data-testid="narrow" style="max-width: 18rem;">
     <BarChart
