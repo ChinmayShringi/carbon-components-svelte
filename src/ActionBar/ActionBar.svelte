@@ -9,6 +9,7 @@
    * @property {boolean} pinned
    * @property {boolean} focusable - Takes a roving tab stop.
    * @property {boolean} managed - Holds controls of its own, whose tab stops the bar sets.
+   * @property {boolean} [grow] - Takes the room that is left, so it counts at its least size.
    * @property {string} [label] - The name in the "More" menu. This and the rest are a button's.
    * @property {import("../utils/icon-component.js").IconComponent} [icon]
    * @property {boolean} [disabled]
@@ -38,8 +39,8 @@
 
 <script>
   /**
-   * A toolbar of `ActionBarButton`, `ActionBarGroup`, `ActionBarDivider` and
-   * `ActionBarItem` children. It is one tab stop: the arrow keys, Home and
+   * A toolbar of `ActionBarButton`, `ActionBarGroup`, `ActionBarDivider`,
+   * `ActionBarItem` and `ActionBarText` children. It is one tab stop: the arrow keys, Home and
    * End move between the controls. When the bar is too narrow, the buttons
    * that no longer fit collapse into a "More" menu.
    *
@@ -68,6 +69,13 @@
    * @type {"horizontal" | "vertical"}
    */
   export let orientation = "horizontal";
+
+  /**
+   * Set to `true` for a bar from edge to edge of what it is above, such as a
+   * log, a diff or an editor: a line below it, a line between two parts, and
+   * every part as high as the bar. Has no effect on a vertical bar.
+   */
+  export let flush = false;
 
   /** Specify the name and tooltip of the "More" trigger. */
   export let moreText = "More";
@@ -162,6 +170,7 @@
   let moreOpen = false;
 
   $: vertical = orientation === "vertical";
+  $: edgeToEdge = flush && !vertical;
   $: hiddenItems = $entries.filter(
     (entry) => entry.kind === "item" && $hidden.has(entry.id),
   );
@@ -268,6 +277,19 @@
   }
 
   /**
+   * The size to count an entry at. One that grows counts at its least size: it
+   * holds the room of the buttons that collapsed, which they need to return.
+   * @param {ActionBarEntry} entry
+   * @returns {number}
+   */
+  function countedSize({ id, kind, node, grow }) {
+    if (kind === "divider" && edgeToEdge) return 0;
+    if (!grow || !node) return sizes.get(id) ?? 0;
+    const style = getComputedStyle(node);
+    return Number.parseFloat(vertical ? style.minHeight : style.minWidth) || 0;
+  }
+
+  /**
    * The size of an observed entry along the bar's axis, without reading
    * layout when the entry carries it.
    * @param {ResizeObserverEntry} entry
@@ -295,12 +317,13 @@
     if (available === null) return;
     const list = $entries;
     const next = fitActionBar({
-      available,
+      // The first part of a flush bar has its line outside the bar.
+      available: available + (edgeToEdge ? 1 : 0),
       moreWidth: ACTION_BAR_SIZE_PX[size],
       entries: list.map((entry) => ({
         id: entry.id,
         kind: entry.kind,
-        width: sizes.get(entry.id) ?? 0,
+        width: countedSize(entry),
         priority: entry.priority,
         pinned: entry.pinned,
       })),
@@ -444,6 +467,8 @@
     stopRoot = observeRoot();
   }
 
+  $: if (mounted && edgeToEdge !== undefined) queueFit();
+
   /** @param {FocusEvent} event */
   function handleFocusin(event) {
     const stop = stops().find((candidate) =>
@@ -552,6 +577,7 @@
   class:bx--action-bar--md={size === "md"}
   class:bx--action-bar--lg={size === "lg"}
   class:bx--action-bar--vertical={vertical}
+  class:bx--action-bar--flush={edgeToEdge}
   on:click|capture={handleClickCapture}
   on:mousedown={handleMousedown}
   on:focusin={handleFocusin}

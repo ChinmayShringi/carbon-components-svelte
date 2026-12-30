@@ -245,3 +245,122 @@ test.describe("ActionBar", () => {
     expect(((await layouts()) - before) / frames).toBeLessThan(2.5);
   });
 });
+
+/** Set the width of the bar with this name, and wait for it to settle. */
+async function resizeFlush(page: Page, box: string, width: number) {
+  await resize(page, width, box);
+  await nextFrames(page);
+}
+
+test.describe("ActionBar flush", () => {
+  test("a path that fits stands at the start of the bar", async ({ page }) => {
+    const text = page.locator("#path .bx--action-bar__text");
+    const gap = await text.evaluate((el) => {
+      const path = el.querySelector("bdi") ?? el;
+      return (
+        path.getBoundingClientRect().left - el.getBoundingClientRect().left
+      );
+    });
+    // Its padding and the line of the bar.
+    expect(gap).toBeLessThanOrEqual(17);
+  });
+
+  test("a path loses its start, and shows it on hover", async ({ page }) => {
+    const path = page.locator("#path");
+    await path.evaluate((el) => {
+      el.style.width = "280px";
+    });
+    const text = path.locator(".bx--action-bar__text");
+    const box = await text.boundingBox();
+    const name = await path.getByText("pgpool.go").boundingBox();
+    if (!box || !name) throw new Error("no box");
+    expect(name.x).toBeGreaterThan(box.x);
+    expect(name.x + name.width).toBeLessThanOrEqual(box.x + box.width);
+    await text.hover();
+    await expect(text).toHaveAttribute("title", /^platform.*pgpool\.go$/);
+  });
+
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1100, height: 520 });
+    await page.goto("/action-bar-flush.html");
+  });
+
+  const collapsed = (page: Page, name: string) =>
+    page
+      .getByRole("toolbar", { name })
+      .locator(".bx--action-bar__button--collapsed");
+
+  test("has no detectable accessibility violations", async ({ page }) => {
+    await expect(page.getByRole("toolbar", { name: "Logs" })).toBeVisible();
+    await parity(page).toHold("axe", { include: "#app" });
+  });
+
+  // The field takes the room of the buttons that collapsed.
+  test("brings the buttons beside a growing field back", async ({ page }) => {
+    for (const [box, name] of [
+      ["#logs", "Logs"],
+      ["#change", "Change"],
+    ]) {
+      await expect(collapsed(page, name)).toHaveCount(0);
+      await resizeFlush(page, box, 390);
+      await expect(collapsed(page, name)).toHaveCount(3);
+      await resizeFlush(page, box, 1068);
+      await expect(collapsed(page, name)).toHaveCount(0);
+    }
+  });
+
+  test("a growing field keeps its least width", async ({ page }) => {
+    await resizeFlush(page, "#logs", 390);
+    const field = page.locator("#logs .bx--action-bar__item--grow");
+    expect((await field.boundingBox())?.width).toBe(160);
+  });
+
+  test("is as high as its size, and so is every part", async ({ page }) => {
+    const heights = await page
+      .locator("#query [role=toolbar]")
+      .evaluateAll((bars) =>
+        bars.map((node) => {
+          const parts = node.querySelectorAll(
+            ".bx--action-bar__items > *, .bx--search-input, .bx--list-box__field",
+          );
+          return [
+            node.getBoundingClientRect().height,
+            ...new Set(
+              Array.from(parts, (part) => part.getBoundingClientRect().height),
+            ),
+          ];
+        }),
+      );
+    expect(heights).toEqual([
+      [24, 23],
+      [32, 31],
+      [40, 39],
+      [48, 47],
+    ]);
+  });
+
+  test("the text below a query field does not scroll the bar", async ({
+    page,
+  }) => {
+    const field = page.getByRole("combobox", { name: "Query" });
+    await field.focus();
+    const logs = page.getByRole("toolbar", { name: "Logs" });
+    const room = await logs.evaluate(
+      (node) => node.scrollHeight - node.clientHeight,
+    );
+    expect(room).toBe(0);
+    await expect(field).toHaveAccessibleDescription(/Level: error/);
+  });
+
+  test("a primary button differs from the others in high contrast", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const fill = (name: string) =>
+      page
+        .locator("#change")
+        .getByRole("button", { name })
+        .evaluate((node) => getComputedStyle(node).backgroundColor);
+    expect(await fill("Approve")).not.toBe(await fill("Request changes"));
+  });
+});

@@ -30,6 +30,14 @@
   export let iconOnly = undefined;
 
   /**
+   * Set to `"start"` to put the icon before the label. Leave it at the end
+   * for a chevron. With a `shortcut`, the default is `"start"`. Otherwise
+   * it's `"end"`.
+   * @type {"start" | "end" | undefined}
+   */
+  export let iconPosition = undefined;
+
+  /**
    * Set to `true` or `false` to make the button a toggle, announced as
    * pressed or not. It is controlled: change it from `on:click`. Inside an
    * `ActionBarGroup` with `selection="single"`, the group's value decides.
@@ -196,6 +204,7 @@
   {id}
   {kind}
   {icon}
+  {iconPosition}
   size={BUTTON_SIZE_BY_ACTION_BAR_SIZE[$barSize]}
   iconOnly={showsIconOnly}
   iconDescription={showsIconOnly ? labelText : undefined}
